@@ -1,0 +1,32 @@
+services:
+  gateway:
+    image: codex-gateway:test
+    volumes:
+      - ${GATEWAY_CONFIG}:/etc/codex-gateway/gateway.yaml:ro
+      - ${CERTS_DIR}:/etc/codex-gateway/tls:ro
+    networks:
+      internet:
+        aliases:
+          - gateway-e2e.local
+    expose:
+      - "8443"
+
+  echo:
+    image: hashicorp/http-echo:0.2.3
+    command: ["-text=hello from codex", "-listen", ":8080"]
+    networks:
+      internet:
+        aliases:
+          - echo.default.svc.cluster.local
+
+  redis:
+    image: redis:7.4-alpine
+    networks:
+      internet:
+        aliases:
+          - redis.default.svc.cluster.local
+
+networks:
+  internet:
+    external: true
+    name: ${E2E_NETWORK}
