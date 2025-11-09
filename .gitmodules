@@ -1,0 +1,3 @@
+[submodule "codex-workspace-emulator"]
+	path = codex-workspace-emulator
+	url = https://github.com/GordeyTsy/codex-workspace-emulator.git
