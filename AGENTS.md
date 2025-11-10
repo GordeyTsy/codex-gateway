@@ -149,3 +149,47 @@ kubectl apply -f deploy/kubernetes/gateway.yaml
 | Сборка/обновление | `deploy/Dockerfile`, `tests/run_gateway_e2e.sh` |
 
 Документ обновляйте вместе с изменениями архитектуры или процессов. При появлении новых сценариев тестирования добавляйте соответствующие разделы.***
+
+## 11. Codex workspace scripts
+
+- `codex-workspace-scripts/setup-script.sh`
+  - Клонирует репозиторий (`CODEX_GATEWAY_REPO`, `CODEX_GATEWAY_REF` задаются через ENV).
+  - Создаёт виртуальное окружение, устанавливает `codex-gateway` и dev-зависимости.
+  - Запускает `pytest`.
+  - Выполняет HTTPS-only smoke checks (`curl http://ipinfo.io`, `ping 8.8.8.8`). В текущем Codex ограничении HTTP-запрос заблокирован — скрипт только выводит предупреждение, но шаг остаётся для финальной интеграции туннеля.
+
+- `codex-workspace-scripts/setup-from-cache-script.sh`
+  - Повторяет тесты и сетевые проверки, переиспользуя установленное окружение.
+
+Локальная проверка (без `run-workspace.sh`):
+
+```bash
+cd codex-workspace-emulator
+HOST_REPO=$(pwd)/.. HOST_REPO_NAME=codex-gateway \
+  docker compose up -d proxy
+HOST_REPO=$(pwd)/.. HOST_REPO_NAME=codex-gateway \
+  docker compose run --rm -e CODEX_SKIP_SUBMODULES=1 workspace run-setup
+```
+
+## 12. Автоматический деплой (`scripts/setup.sh`)
+
+1. Скопируйте и заполните `scripts/.env.codex-workspace`.
+2. Запустите `scripts/setup.sh`.
+3. Скрипт проверит зависимости (`docker compose` или `kubectl`), автоматически сгенерирует CA + серверный сертификат (SAN из `TLS_DOMAINS`), опционально соберёт образ, применит секреты/манифесты и запомнит состояние в `.codex-gateway/install.state`.
+4. При повторном запуске предложит снести установку и поставить заново.
+
+Основные переменные:
+
+| Переменная | Назначение |
+| ---------- | ---------- |
+| `INSTALL_MODE` | `compose` или `kubernetes`. |
+| `GATEWAY_IMAGE`, `BUILD_GATEWAY_IMAGE` | Какой образ разворачивать и нужно ли собирать локально. |
+| `GATEWAY_CONFIG`, `TLS_CERT`, `TLS_KEY` | Пути к конфигу и файлам, куда установщик положит сгенерированные сертификаты. |
+| `TLS_DOMAINS` | SAN‑хосты для dev‑сертификата (включите KeenDNS домен, например `codex-gateway-https-proxy.cyberspace.keenetic.link`). |
+| `COMPOSE_TLS_PORT`, `COMPOSE_PROJECT` | Параметры Docker Compose. |
+| `KUBE_NAMESPACE`, `KUBE_NODE_NAME`, `KUBE_HTTPS_NODEPORT` | Где запускать в kubeadm-кластере (например, нода `gt-dell-730`, NodePort 32443). |
+| `KEENDNS_*` | Подсказки для KeenDNS (`https://codex-gateway-https-proxy.cyberspace.keenetic.link`). |
+
+## 13. Обновление документации
+
+При реализации новых сценариев (например, дополнительные проверки сетей или автоматизация с KeenDNS) обновляйте README, AGENTS и `.env`-шаблон, чтобы все шаги оставались синхронизированными.

@@ -1,11 +1,20 @@
 import os
+import sys
 
 import httpx
-import pytest
+
+try:
+    import pytest
+except ModuleNotFoundError:
+    pytest = None  # pragma: no cover
 
 
 if "CODEX_GATEWAY_URL" not in os.environ:
-    pytest.skip("workspace gateway test requires CODEX_GATEWAY_URL", allow_module_level=True)
+    if pytest is not None:
+        pytest.skip("workspace gateway test requires CODEX_GATEWAY_URL", allow_module_level=True)
+    else:  # pragma: no cover
+        print("workspace_gateway_test.py: CODEX_GATEWAY_URL is not set; skipping", file=sys.stderr)
+        raise SystemExit(0)
 
 
 GATEWAY_URL = os.environ["CODEX_GATEWAY_URL"]

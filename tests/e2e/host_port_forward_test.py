@@ -2,14 +2,23 @@ import os
 import signal
 import socket
 import subprocess
+import sys
 import time
 
 import httpx
-import pytest
+
+try:
+    import pytest
+except ModuleNotFoundError:
+    pytest = None  # pragma: no cover
 
 
 if "GATEWAY_URL" not in os.environ:
-    pytest.skip("host port-forward test requires GATEWAY_URL", allow_module_level=True)
+    if pytest is not None:
+        pytest.skip("host port-forward test requires GATEWAY_URL", allow_module_level=True)
+    else:  # pragma: no cover - used by host tools without pytest
+        print("host_port_forward_test.py: GATEWAY_URL is not set; skipping", file=sys.stderr)
+        raise SystemExit(0)
 
 
 GATEWAY_URL = os.environ["GATEWAY_URL"]
