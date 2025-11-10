@@ -2,3 +2,6 @@ __pycache__/
 .venv/
 .idea/
 .DS_Store
+certs/
+.codex-gateway/
+scripts/.env.codex-workspace

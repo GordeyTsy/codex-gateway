@@ -79,8 +79,13 @@ cleanup_previous() {
 
 build_image_if_needed() {
   if [[ "${BUILD_GATEWAY_IMAGE:-false}" == "true" ]]; then
-    log "Building gateway image ${GATEWAY_IMAGE}"
-    docker build -t "${GATEWAY_IMAGE}" "${ROOT_DIR}"
+    log "Building gateway image ${GATEWAY_IMAGE} (Dockerfile: ${DOCKERFILE_ABS})"
+    docker build -t "${GATEWAY_IMAGE}" -f "${DOCKERFILE_ABS}" "${ROOT_DIR}"
+    if [[ -n "${REGISTRY_PREFIX}" ]]; then
+      docker tag "${GATEWAY_IMAGE}" "${IMAGE_REF}"
+      log "Pushing image ${IMAGE_REF}"
+      docker push "${IMAGE_REF}"
+    fi
   fi
 }
 
@@ -109,7 +114,7 @@ install_compose() {
   cat >"${COMPOSE_FILE}" <<EOF
 services:
   gateway:
-    image: ${GATEWAY_IMAGE}
+    image: ${IMAGE_REF}
     restart: unless-stopped
     command: ["codex-gateway-server","--config","/etc/codex-gateway/gateway.yaml"]
     ports:
@@ -166,7 +171,7 @@ spec:
         kubernetes.io/hostname: ${KUBE_NODE_NAME}
       containers:
         - name: gateway
-          image: ${GATEWAY_IMAGE}
+          image: ${IMAGE_REF}
           args: ["codex-gateway-server","--config","/etc/codex-gateway/gateway.yaml"]
           ports:
             - containerPort: 8443
@@ -221,7 +226,8 @@ print_summary() {
 Deployment summary
 ------------------
 Mode: ${INSTALL_MODE}
-Image: ${GATEWAY_IMAGE}
+Image (logical): ${GATEWAY_IMAGE}
+Image (deployed): ${IMAGE_REF}
 Config: ${GATEWAY_CONFIG_ABS}
 TLS cert: ${TLS_CERT_ABS}
 TLS key: ${TLS_KEY_ABS}
@@ -230,7 +236,6 @@ Public URL (informational): ${WORKSPACE_URL}
 
 KeenDNS hints:
   HTTPS endpoint: ${KEENDNS_HTTPS_URL:-n/a}
-  HTTP endpoint: ${KEENDNS_HTTP_URL:-n/a}
   Backend protocol: ${KEENDNS_BACKEND_PROTOCOL:-https}
   Backend port: ${KEENDNS_BACKEND_PORT:-${COMPOSE_TLS_PORT:-32443}}
 
@@ -249,12 +254,23 @@ EOF
 }
 
 load_env
+REGISTRY_PREFIX="${IMAGE_REGISTRY:-}"
+if [[ -n "${REGISTRY_PREFIX}" && "${REGISTRY_PREFIX}" != */ ]]; then
+  REGISTRY_PREFIX="${REGISTRY_PREFIX}/"
+fi
+if [[ -n "${REGISTRY_PREFIX}" ]]; then
+  IMAGE_REF="${REGISTRY_PREFIX}${GATEWAY_IMAGE}"
+else
+  IMAGE_REF="${GATEWAY_IMAGE}"
+fi
+
 ensure_config_path
 GATEWAY_CONFIG_ABS="$(resolve_path "${GATEWAY_CONFIG}")"
 TLS_CERT_ABS="$(resolve_path "${TLS_CERT}")"
 TLS_KEY_ABS="$(resolve_path "${TLS_KEY}")"
 CERT_DIR="$(dirname "${TLS_CERT_ABS}")"
 CA_BUNDLE="${CERT_DIR}/ca.crt"
+DOCKERFILE_ABS="$(resolve_path "${GATEWAY_DOCKERFILE:-${ROOT_DIR}/deploy/Dockerfile}")"
 
 generate_certs_if_needed() {
   if [[ -f "${TLS_CERT_ABS}" && -f "${TLS_KEY_ABS}" ]]; then
