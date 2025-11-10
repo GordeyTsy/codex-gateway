@@ -116,7 +116,7 @@ services:
   gateway:
     image: ${IMAGE_REF}
     restart: unless-stopped
-    command: ["codex-gateway-server","--config","/etc/codex-gateway/gateway.yaml"]
+    command: ["--config","/etc/codex-gateway/gateway.yaml"]
     ports:
       - "${COMPOSE_TLS_PORT:-32443}:8443"
     volumes:
@@ -172,7 +172,7 @@ spec:
       containers:
         - name: gateway
           image: ${IMAGE_REF}
-          args: ["codex-gateway-server","--config","/etc/codex-gateway/gateway.yaml"]
+          args: ["--config","/etc/codex-gateway/gateway.yaml"]
           ports:
             - containerPort: 8443
               name: https

@@ -186,7 +186,7 @@ HOST_REPO=$(pwd)/.. HOST_REPO_NAME=codex-gateway \
 | `GATEWAY_IMAGE`, `BUILD_GATEWAY_IMAGE` | Какой образ разворачивать и нужно ли собирать локально. |
 | `GATEWAY_CONFIG`, `TLS_CERT`, `TLS_KEY` | Пути к конфигу и файлам, куда установщик положит сгенерированные сертификаты. |
 | `TLS_DOMAINS` | SAN‑хосты для dev‑сертификата (включите KeenDNS домен, например `codex-gateway-https-proxy.cyberspace.keenetic.link`). |
-| `SSH_IMAGE_REGISTRY` | Необязательный префикс реестра (например, `registry:443/`). При задании образ тэгируется/публикуется туда и используется с этим префиксом в Compose/K8s. |
+| `IMAGE_REGISTRY` | Необязательный префикс реестра (например, `registry:443/`). При задании образ тэгируется/публикуется туда и используется с этим префиксом в Compose/K8s. |
 | `COMPOSE_TLS_PORT`, `COMPOSE_PROJECT` | Параметры Docker Compose. |
 | `KUBE_NAMESPACE`, `KUBE_NODE_NAME`, `KUBE_HTTPS_NODEPORT` | Где запускать в kubeadm-кластере (например, нода `gt-dell-730`, NodePort 32443). |
 | `KEENDNS_*` | Подсказки для KeenDNS (`https://codex-gateway-https-proxy.cyberspace.keenetic.link`). |

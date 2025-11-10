@@ -109,7 +109,7 @@ Key variables:
 | `GATEWAY_CONFIG` | Path to the gateway YAML policy file. |
 | `TLS_CERT` / `TLS_KEY` | Paths where the installer will place the generated certificate and key. |
 | `TLS_DOMAINS` | Comma-separated SAN list for the certificate (add your KeenDNS hostname such as `codex-gateway-https-proxy.cyberspace.keenetic.link`). |
-| `SSH_IMAGE_REGISTRY` | Optional registry prefix (e.g. `registry:443/`). When set, the installer tags/pushes the image to that registry and deploys using the prefixed reference. |
+| `IMAGE_REGISTRY` | Optional registry prefix (e.g. `registry:443/`). When set, the installer tags/pushes the image to that registry and deploys using the prefixed reference. |
 | `COMPOSE_TLS_PORT` | Host port that exposes the HTTPS listener when using Docker Compose. |
 | `KUBE_NAMESPACE`, `KUBE_NODE_NAME`, `KUBE_HTTPS_NODEPORT` | Kubernetes namespace, target node (e.g., `gt-dell-730`), and NodePort values. |
 | `KEENDNS_*` | Informational values printed after install so you can point the KeenDNS entry (`codex-gateway-https-proxy.cyberspace.keenetic.link`) to the correct backend/port. |
